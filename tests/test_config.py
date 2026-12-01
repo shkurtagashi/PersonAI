@@ -62,10 +62,10 @@ def test_parse_rejects_non_mapping_root() -> None:
 
 
 def test_cli_check_ok(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["check", "--config", str(REPO_CONFIG)]) == 0
+    assert main(["--config", str(REPO_CONFIG), "check"]) == 0
     assert "OK: 4 topics" in capsys.readouterr().out
 
 
 def test_cli_check_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["check", "--config", str(tmp_path / "nope.yaml")]) == 1
+    assert main(["--config", str(tmp_path / "nope.yaml"), "check"]) == 1
     assert "Config error" in capsys.readouterr().err

@@ -7,7 +7,7 @@ A personal news portal: GitHub Actions fetches headlines once a day across **Tec
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Skeleton, CI, security scanning, branch protection | ✅ |
-| 2 | Feed fetcher + data model | ⏳ |
+| 2 | Feed fetcher + data model | ✅ |
 | 3 | Portal UI: build on the Context Atlas prototype (`index.html`, `app.js`, `styles.css`) | ⏳ |
 | 4 | Pages deploy + daily cron | ⏳ |
 | 5 | AI daily brief (off until key added) | ⏳ |
@@ -21,7 +21,15 @@ uv sync                          # install deps into .venv
 uv run pre-commit install        # enable git hooks
 uv run pytest                    # tests + coverage
 uv run personai check            # validate config/feeds.yaml
+uv run personai fetch            # fetch all feeds into data/news.json
 ```
+
+## How fetching works
+
+- All feeds are fetched in parallel with timeouts, a 5 MB size cap, and retries (with backoff) on network errors, 5xx, and 429.
+- Articles are cleaned (HTML stripped, descriptions trimmed), de-duplicated by canonical URL (tracking params removed) and by title, then sorted newest first.
+- Each source gets a fair share of a topic's slots, so one busy feed can't crowd out the rest.
+- A broken feed never fails the run. If every feed in a topic fails, the topic keeps the previous run's articles and is marked `stale`. The command exits non-zero only if more than half the feeds fail.
 
 ## Adding a news source
 

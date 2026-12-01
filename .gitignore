@@ -13,6 +13,7 @@ build/
 
 # Build output (published by CI, never committed)
 _site/
+data/
 
 # Secrets
 .env
